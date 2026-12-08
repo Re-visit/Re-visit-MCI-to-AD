@@ -3,12 +3,26 @@ import unittest
 from pathlib import Path
 
 from revisit_ad import ReVisitAD
+from revisit_ad.training import PRIMARY_TRAINING_DEFAULTS
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class PrimaryModelTest(unittest.TestCase):
+    def test_primary_training_defaults_are_embedded(self):
+        defaults = PRIMARY_TRAINING_DEFAULTS
+        self.assertEqual(defaults["data_path"], "./data/adni_dataset.pkl")
+        self.assertEqual(defaults["max_visits"], 10)
+        self.assertEqual(defaults["landmark_mode"], "rolling")
+        self.assertEqual(defaults["history_transformer_dim"], 384)
+        self.assertEqual(defaults["lr_stage1"], 1e-4)
+        self.assertEqual(defaults["lr_stage2"], 5e-5)
+        self.assertEqual(defaults["lr_stage3"], 1e-3)
+        self.assertTrue(defaults["use_history_transformer"])
+        self.assertTrue(defaults["use_gated_history_ode_hazard"])
+        self.assertTrue(defaults["use_patient_adaptive_ode_gate"])
+
     def test_primary_configuration_builds(self):
         config_path = ROOT / "src" / "revisit_ad" / "model.json"
         config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -51,4 +65,3 @@ class PrimaryModelTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

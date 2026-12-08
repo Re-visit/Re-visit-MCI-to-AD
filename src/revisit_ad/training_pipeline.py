@@ -1995,11 +1995,11 @@ def normalize_checkpoint_state_for_model(state, model):
     return normalized, remapped
 
 
-def main():
+def main(defaults=None, argv=None):
     parser = argparse.ArgumentParser(
         description='ReVisit-AD: mask-aware clinical input + MMSE-delta + survival-first training'
     )
-    parser.add_argument('--data_path', type=str, required=True)
+    parser.add_argument('--data_path', type=str, default='./data/adni_dataset.pkl')
     parser.add_argument('--output_dir', type=str, default='./outputs/revisit_ad')
     parser.add_argument('--run_name', type=str, default='',
                         help='Optional run subdirectory created below output_dir.')
@@ -2379,7 +2379,16 @@ def main():
            
     parser.add_argument('--n_mc', type=int, default=20,
                         help='Monte Carlo samples used for final evaluation.')
-    args = parser.parse_args()
+    if defaults:
+        known_destinations = {action.dest for action in parser._actions}
+        unknown_defaults = sorted(set(defaults) - known_destinations)
+        if unknown_defaults:
+            raise ValueError(
+                'Unknown embedded training defaults: '
+                + ', '.join(unknown_defaults)
+            )
+        parser.set_defaults(**defaults)
+    args = parser.parse_args(argv)
     if args.stage3_temporal_lr_scale <= 0:
         parser.error('--stage3_temporal_lr_scale must be positive.')
     if args.stage3_temporal_warmup_epochs < 0:

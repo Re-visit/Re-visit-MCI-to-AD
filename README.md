@@ -90,45 +90,17 @@ zeros or retained as missingness indicators.
 ## Training
 
 Prepare a participant-disjoint ADNI pickle following the documented data
-contract. Clinical features must be preprocessed before training. Then run the
-primary 37-channel, 10-visit configuration:
+contract and save it as `data/adni_dataset.pkl`. Clinical features must be
+preprocessed before training. The training entry point contains the complete
+primary 37-channel, 10-visit configuration, including architecture, learning
+rates, stage lengths, random seeds, and survival settings. Start training with:
 
 ```bash
-revisit-train \
-  --data_path /path/to/adni_dataset.pkl \
-  --output_dir outputs/revisit_ad \
-  --clinical_names_csv /path/to/feature_names.csv \
-  --mmse_stats_json /path/to/preprocess_stats.json \
-  --batch_size 16 \
-  --max_visits 10 \
-  --landmark_mode rolling \
-  --prediction_horizon 60 \
-  --rolling_risk_set mci \
-  --use_history_transformer \
-  --history_transformer_dim 384 \
-  --history_transformer_heads 6 \
-  --history_transformer_layers 1 \
-  --history_transformer_dropout 0.15 \
-  --use_gated_history_ode_hazard \
-  --history_ode_gate_init -2.5 \
-  --use_last_clinical_context \
-  --use_patient_adaptive_ode_gate \
-  --adaptive_ode_gate_hidden 16 \
-  --adaptive_ode_gate_min 0.02 \
-  --adaptive_ode_gate_max 0.18 \
-  --adaptive_ode_gate_reg_weight 0.03 \
-  --adaptive_ode_gate_smooth_weight 0.01 \
-  --rank_loss_weight 0.2 \
-  --rank_temperature 0.1 \
-  --rank_loss_warmup_epochs 5 \
-  --stage3_unfreeze_temporal_dynamics \
-  --stage3_temporal_lr_scale 0.05 \
-  --stage3_temporal_warmup_epochs 5 \
-  --n_mc 0 \
-  --device cuda \
-  --seed 42 \
-  --split_seed 42
+revisit-train
 ```
+
+Checkpoints, the resolved configuration, metrics, and logs are written to
+`outputs/revisit_ad`.
 
 Inspect all available command-line options with:
 
