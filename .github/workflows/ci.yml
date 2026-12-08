@@ -20,15 +20,11 @@ jobs:
       - name: Install package metadata
         run: python -m pip install --no-deps -e .
       - name: Compile Python sources
-        run: python -m compileall -q src tests scripts
+        run: python -m compileall -q src tests
       - name: Validate clinical profile and mapping
         run: python -m unittest discover -s tests -v
-      - name: Validate primary model construction
-        run: python scripts/verify_install.py
       - name: Validate command-line entry points
         run: |
           revisit-train --help >/dev/null
           revisit-evaluate --help >/dev/null
           revisit-validate --help >/dev/null
-      - name: Validate shell launchers
-        run: bash -n scripts/*.sh

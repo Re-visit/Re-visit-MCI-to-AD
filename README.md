@@ -40,10 +40,9 @@ pip install --upgrade pip
 pip install -e .
 ```
 
-Run the CPU-only structural check:
+Run the CPU-only structural checks:
 
 ```bash
-python scripts/verify_install.py
 python -m unittest discover -s tests -v
 ```
 
@@ -69,8 +68,8 @@ src/revisit_ad/
 ```
 
 The installed command-line programs are `revisit-train`, `revisit-evaluate`,
-and `revisit-validate`. Shell launchers in `scripts/` provide the fixed primary
-configuration used in the study.
+and `revisit-validate`. These package entry points are the supported interface;
+the repository does not maintain a second set of shell launchers.
 
 Releases follow semantic versioning. Changes are recorded in
 [`CHANGELOG.md`](CHANGELOG.md), and contributions follow
@@ -91,23 +90,46 @@ zeros or retained as missingness indicators.
 ## Training
 
 Prepare a participant-disjoint ADNI pickle following the documented data
-contract, then run:
+contract, then run the primary 37-channel, 10-visit configuration:
 
 ```bash
-DATA_PATH=/path/to/adni_dataset.pkl \
-CLINICAL_NAMES_CSV=/path/to/feature_names.csv \
-MMSE_STATS_JSON=/path/to/preprocess_stats.json \
-OUTPUT_DIR=outputs/revisit_ad \
-DEVICE=cuda \
-bash scripts/train.sh
+revisit-train \
+  --data_path /path/to/adni_dataset.pkl \
+  --output_dir outputs/revisit_ad \
+  --clinical_names_csv /path/to/feature_names.csv \
+  --mmse_stats_json /path/to/preprocess_stats.json \
+  --batch_size 16 \
+  --max_visits 10 \
+  --landmark_mode rolling \
+  --prediction_horizon 60 \
+  --rolling_risk_set mci \
+  --use_history_transformer \
+  --history_transformer_dim 384 \
+  --history_transformer_heads 6 \
+  --history_transformer_layers 1 \
+  --history_transformer_dropout 0.15 \
+  --use_gated_history_ode_hazard \
+  --history_ode_gate_init -2.5 \
+  --use_last_clinical_context \
+  --use_patient_adaptive_ode_gate \
+  --adaptive_ode_gate_hidden 16 \
+  --adaptive_ode_gate_min 0.02 \
+  --adaptive_ode_gate_max 0.18 \
+  --adaptive_ode_gate_reg_weight 0.03 \
+  --adaptive_ode_gate_smooth_weight 0.01 \
+  --rank_loss_weight 0.2 \
+  --rank_temperature 0.1 \
+  --rank_loss_warmup_epochs 5 \
+  --stage3_unfreeze_temporal_dynamics \
+  --stage3_temporal_lr_scale 0.05 \
+  --stage3_temporal_warmup_epochs 5 \
+  --n_mc 0 \
+  --device cuda \
+  --seed 42 \
+  --split_seed 42
 ```
 
-The launcher calls the installed `revisit-train` package entry point and fixes
-the primary architecture and preprocessing profile while
-allowing machine-specific paths, device, batch size, and worker count to be
-provided through environment variables.
-
-The command can also be called directly:
+Inspect all available command-line options with:
 
 ```bash
 revisit-train --help
@@ -120,22 +142,31 @@ revisit-validate --help
 ADNI internal evaluation:
 
 ```bash
-MODEL_PATH=outputs/revisit_ad/calibrated_model.pt \
-DATA_PATH=/path/to/adni_dataset.pkl \
-CLINICAL_NAMES_CSV=/path/to/feature_names.csv \
-OUTPUT_DIR=outputs/adni_eval \
-bash scripts/evaluate_internal.sh
+revisit-evaluate \
+  --model_path outputs/revisit_ad/calibrated_model.pt \
+  --data_path /path/to/adni_dataset.pkl \
+  --output_dir outputs/adni_eval \
+  --clinical_names_csv /path/to/feature_names.csv \
+  --batch_size 16 \
+  --max_visits 10 \
+  --n_mc 0 \
+  --device cuda
 ```
 
 NACC external evaluation uses the frozen checkpoint and the same 37-channel
 mapping:
 
 ```bash
-MODEL_PATH=outputs/revisit_ad/calibrated_model.pt \
-DATA_PATH=/path/to/nacc_aligned_dataset.pkl \
-CLINICAL_NAMES_CSV=/path/to/feature_names.csv \
-OUTPUT_DIR=outputs/nacc_external \
-bash scripts/evaluate_external.sh
+revisit-validate \
+  --nacc_pkl /path/to/nacc_aligned_dataset.pkl \
+  --model_paths outputs/revisit_ad/calibrated_model.pt \
+  --summary_path outputs/nacc_external/nacc_external_summary.json \
+  --clinical_names_csv /path/to/feature_names.csv \
+  --d_clinical_base 79 \
+  --batch_size 16 \
+  --max_visits 10 \
+  --n_mc 0 \
+  --device cuda
 ```
 
 Use `N_MC=0` for deterministic point estimates or set a positive value to run
