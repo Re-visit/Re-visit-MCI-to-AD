@@ -32,6 +32,9 @@ configuration does not use modality-availability gating. The raw clinical
 vector must follow the 79-channel aligned ADNI/NACC schema. ReVisit-AD selects the
 37 channels listed in `src/revisit_ad/clinical_features.csv`.
 
+Clinical features must be preprocessed according to this data contract before
+training.
+
 For rolling-landmark training, the loader creates eligible prediction records
 using only visits visible at each landmark. The primary configuration retains
 at most the 10 most recent visible visits and predicts conversion over a

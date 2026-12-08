@@ -90,7 +90,8 @@ zeros or retained as missingness indicators.
 ## Training
 
 Prepare a participant-disjoint ADNI pickle following the documented data
-contract, then run the primary 37-channel, 10-visit configuration:
+contract. Clinical features must be preprocessed before training. Then run the
+primary 37-channel, 10-visit configuration:
 
 ```bash
 revisit-train \
