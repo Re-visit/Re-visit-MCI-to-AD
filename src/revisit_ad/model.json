@@ -1,0 +1,49 @@
+{
+  "name": "ReVisit-AD",
+  "description": "Primary 37-feature model with at most 10 visible visits",
+  "clinical_feature_profile": "standard",
+  "d_clinical_base": 79,
+  "d_clinical_selected": 37,
+  "d_roi": 20,
+  "max_visits": 10,
+  "time_bins_months": [12, 24, 36, 48, 60],
+  "primary_horizon_months": 36,
+  "training_prediction_horizon_months": 60,
+  "landmark_mode": "rolling",
+  "rolling_risk_set": "mci",
+  "latent_dimensions": {
+    "mri": 512,
+    "clinical": 128,
+    "roi": 64,
+    "multimodal_state": 704,
+    "history_transformer": 384
+  },
+  "history_transformer": {
+    "heads": 6,
+    "layers": 1,
+    "dropout": 0.15
+  },
+  "adaptive_ode_gate": {
+    "hidden": 16,
+    "minimum": 0.02,
+    "maximum": 0.18,
+    "regularization_weight": 0.03,
+    "smoothness_weight": 0.01
+  },
+  "training": {
+    "seed": 42,
+    "split_seed": 42,
+    "batch_size": 16,
+    "epochs_stage1": 50,
+    "epochs_stage2": 30,
+    "epochs_stage3": 100,
+    "patience": 15,
+    "lr_stage1": 0.0001,
+    "lr_stage2": 0.00005,
+    "lr_stage3": 0.001,
+    "rank_loss_weight": 0.2,
+    "rank_temperature": 0.1,
+    "clinical_self_mask_probability": 0.2,
+    "imputation_loss_weight": 0.5
+  }
+}
